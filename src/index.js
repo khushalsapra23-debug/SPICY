@@ -34,8 +34,8 @@ export default {
 
       if (p.startsWith('/api/staff/')) {
         const pins = String(e.STAFF_PIN || '').split(',').map(x => x.trim()).filter(Boolean);
-        if (!pins.length) return J({ error: 'STAFF_PIN is NOT SET on this Worker' }, 401);
-        if (!pins.includes(String(q.headers.get('x-pin') || '').trim())) return J({ error: 'Wrong PIN. Server has ' + pins.length + ' PIN(s); first one is ' + pins[0].length + ' characters long.' }, 401);
+        if (!pins.length) return J({ error: 'STAFF_PIN is not set on this Worker' }, 401);
+        if (!pins.includes(String(q.headers.get('x-pin') || '').trim())) return J({ error: 'Wrong PIN' }, 401);
         const b = m === 'POST' ? await q.json() : {};
         if (p === '/api/staff/orders')
           return J({ orders: (await db.prepare('SELECT * FROM orders ORDER BY created DESC LIMIT 100').all()).results, ...(await sett(db)) });
@@ -48,7 +48,7 @@ export default {
         if (p === '/api/staff/menu') {
           if (b.id) await db.prepare('UPDATE menu SET name=?,price=?,active=? WHERE id=?').bind(String(b.name).slice(0, 80), b.price | 0, b.active ? 1 : 0, b.id).run();
           else await db.prepare('INSERT INTO menu(name,category,type,heat,price,active,sort) VALUES(?,?,?,?,?,1,999)')
-            .bind(String(b.name).slice(0, 80), String(b.category || 'Other').slice(0, 40), b.type === 'nonveg' ? 'nonveg' : 'veg', b.heat | 0, b.price | 0).run();
+            .bind(String(b.name).slice(0, 80), String(b.category || 'Other').slice(0, 40), b.type === 'nonveg' ? 'nonveg' : b.type === 'drink' ? 'drink' : 'veg', b.heat | 0, b.price | 0).run();
           return J({ ok: 1 });
         }
         if (p === '/api/staff/pause') {
