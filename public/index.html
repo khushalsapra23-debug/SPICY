@@ -18,13 +18,16 @@
     <p>Aloo, paneer, chicken and mutton tikki burgers in dozens of sauces. Dine in or take away.</p>
     <a class="pri" href="#menu">Order now</a>
   </div>
-  <div class="card"><b>Open 3:30 PM to 10:30 PM</b><div class="mu">Closed on Saturday</div></div>
-  <div class="card"><b>B-171, New Moti Nagar</b><div class="mu">Moti Nagar, New Delhi 110015</div><div class="mu">Owner: Amit Pahawa</div></div>
+  <div class="card"><b>Open 3:30 PM to 10:30 PM</b><div class="mu">Closed on Saturday</div><div class="mu">Dine-in and packing</div></div>
+  <div class="card"><b>Call or WhatsApp</b><div class="mu">+91 99119 60961</div>
+    <div class="btns"><a class="pri" href="tel:+919911960961">Call</a><a class="pri" href="https://wa.me/919911960961" target="_blank" rel="noopener">WhatsApp</a></div></div>
+  <div class="card"><b>B-171, New Moti Nagar</b><div class="mu">Moti Nagar, New Delhi 110015</div><div class="mu">Owner: Amit Pahawa</div>
+    <div class="btns"><a class="pri" href="https://www.google.com/maps/search/?api=1&query=B-171+New+Moti+Nagar+Moti+Nagar+New+Delhi+110015" target="_blank" rel="noopener">Open in Maps</a></div></div>
 </section>
 
 <section id="menu" hidden>
   <h2>Menu</h2>
-  <div class="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="veg"><i class="dot veg"></i>Veg</button><button class="chip" data-f="nonveg"><i class="dot nonveg"></i>Non-veg</button></div>
+  <div class="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="veg"><i class="dot veg"></i>Veg</button><button class="chip" data-f="nonveg"><i class="dot nonveg"></i>Non-veg</button><button class="chip" data-f="drink"><i class="dot drink"></i>Cold Drinks</button></div>
   <div id="list"></div>
 </section>
 
@@ -36,32 +39,35 @@
     <p class="mu">After paying, show the payment screen at the counter. Staff will verify it.</p></div>
 </section>
 
-<section id="contact" hidden>
-  <h2>Contact</h2>
-  <div class="card"><b>Call or WhatsApp</b><div class="mu">+91 99119 60961</div>
-    <div class="btns"><a class="pri" href="tel:+919911960961">Call</a><a class="pri" href="https://wa.me/919911960961" target="_blank" rel="noopener">WhatsApp</a></div></div>
-  <div class="card"><b>Find us</b><div class="mu">B-171, New Moti Nagar, Moti Nagar, New Delhi, Delhi 110015</div>
-    <div class="btns"><a class="pri" href="https://www.google.com/maps/search/?api=1&query=B-171+New+Moti+Nagar+Moti+Nagar+New+Delhi+110015" target="_blank" rel="noopener">Open in Maps</a></div></div>
-  <div class="card"><b>Hours</b><div class="mu">3:30 PM to 10:30 PM, closed on Saturday</div><div class="mu">Dine-in and packing. Owner: Amit Pahawa</div></div>
-</section>
-
 <section id="staff" hidden>
   <h2>Staff</h2>
   <div id="sl" class="card"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN"><button class="pri" id="login">Log in</button><p id="lerr" class="err"></p></div>
   <div id="sd" hidden>
-    <div class="card"><button class="pri" id="pz">Pause orders</button><input id="pm" placeholder="Message customers see when paused"></div>
-    <h3>Orders</h3><div id="ord"></div>
-    <h3>Menu</h3><div id="mn"></div>
-    <div class="card"><b>Add item</b>
-      <input id="an" placeholder="Item name"><input id="ac" placeholder="Category, like Cold Drinks" list="cats"><datalist id="cats"></datalist>
-      <select id="at"><option value="veg">Veg</option><option value="nonveg">Non-veg</option></select>
-      <input id="ap" type="number" inputmode="numeric" placeholder="Price in ₹"><button class="pri" id="add">Add to menu</button></div>
+    <div class="stabs">
+      <button class="stab on" data-t="orders">Orders</button>
+      <button class="stab" data-t="menu">Menu</button>
+      <button class="stab" data-t="add">Add item</button>
+    </div>
+    <div id="t-orders">
+      <div class="card"><button class="pri" id="pz">Pause orders</button><input id="pm" placeholder="Message customers see when paused"></div>
+      <h3>Orders</h3><div id="ord"></div>
+    </div>
+    <div id="t-menu" hidden>
+      <h3>Menu</h3><div id="mn"></div>
+    </div>
+    <div id="t-add" hidden>
+      <div class="card"><b>Add item</b>
+        <input id="an" placeholder="Item name"><input id="ac" placeholder="Category, like Cold Drinks" list="cats"><datalist id="cats"></datalist>
+        <select id="at"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="drink">Cold drink</option></select>
+        <input id="ap" type="number" inputmode="numeric" placeholder="Price in ₹"><button class="pri" id="add">Add to menu</button></div>
+    </div>
+    <button class="ghost" id="lo">Log out</button>
   </div>
 </section>
 </main>
 
 <div id="cb" class="cb" hidden><span></span><button class="pri" id="vo">View order</button></div>
-<nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#upi">UPI</a><a href="#contact">Contact</a><a href="#staff">Staff</a></nav>
+<nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#upi">UPI</a><a href="#staff">Staff</a></nav>
 <dialog id="co"></dialog>
 <script src="app.js"></script>
 </body></html>
