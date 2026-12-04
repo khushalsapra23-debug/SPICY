@@ -33,7 +33,8 @@ export default {
       }
 
       if (p.startsWith('/api/staff/')) {
-        if (!e.STAFF_PIN || q.headers.get('x-pin') !== e.STAFF_PIN) return J({ error: 'Wrong PIN' }, 401);
+        const pins = String(e.STAFF_PIN || '').split(',').map(x => x.trim()).filter(Boolean);
+        if (!pins.includes(String(q.headers.get('x-pin') || '').trim())) return J({ error: 'Wrong PIN' }, 401);
         const b = m === 'POST' ? await q.json() : {};
         if (p === '/api/staff/orders')
           return J({ orders: (await db.prepare('SELECT * FROM orders ORDER BY created DESC LIMIT 100').all()).results, ...(await sett(db)) });
