@@ -39,6 +39,11 @@ export default {
         const b = m === 'POST' ? await q.json() : {};
         if (p === '/api/staff/orders')
           return J({ orders: (await db.prepare('SELECT * FROM orders ORDER BY created DESC LIMIT 100').all()).results, ...(await sett(db)) });
+        if (p === '/api/staff/sales') {
+          const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10), qd = new URL(q.url).searchParams.get('date') || '';
+          const date = /^\d{4}-\d{2}-\d{2}$/.test(qd) ? qd : today;
+          return J({ date, orders: (await db.prepare("SELECT * FROM orders WHERE date(created,'+330 minutes')=? ORDER BY created DESC LIMIT 1000").bind(date).all()).results });
+        }
         if (p === '/api/staff/order') {
           await db.prepare('UPDATE orders SET pay_status=COALESCE(?,pay_status),status=COALESCE(?,status) WHERE id=?').bind(b.pay_status ?? null, b.status ?? null, b.id).run();
           return J({ ok: 1 });
