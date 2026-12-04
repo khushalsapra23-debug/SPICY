@@ -2,7 +2,7 @@
   "name": "spicy",
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
-  "vars": { "STAFF_PIN": "2309,2007,2401" },
+  "vars": { "STAFF_PIN": "2309,2007,2401,4321" },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "spicy-db", "database_id": "5c94d6d2-a5ca-443f-9a78-6398b84c232d" }
