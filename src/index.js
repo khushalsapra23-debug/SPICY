@@ -34,7 +34,8 @@ export default {
 
       if (p.startsWith('/api/staff/')) {
         const pins = String(e.STAFF_PIN || '').split(',').map(x => x.trim()).filter(Boolean);
-        if (!pins.includes(String(q.headers.get('x-pin') || '').trim())) return J({ error: 'Wrong PIN' }, 401);
+        if (!pins.length) return J({ error: 'STAFF_PIN is NOT SET on this Worker' }, 401);
+        if (!pins.includes(String(q.headers.get('x-pin') || '').trim())) return J({ error: 'Wrong PIN. Server has ' + pins.length + ' PIN(s); first one is ' + pins[0].length + ' characters long.' }, 401);
         const b = m === 'POST' ? await q.json() : {};
         if (p === '/api/staff/orders')
           return J({ orders: (await db.prepare('SELECT * FROM orders ORDER BY created DESC LIMIT 100').all()).results, ...(await sett(db)) });
