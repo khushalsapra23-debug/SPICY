@@ -25,7 +25,7 @@ function renderMenu() {
   bar();
 }
 function bar() {
-  $('#cb').hidden = !(count() > 0 && !st.paused && location.hash === '#menu');
+  $('#cb').hidden = !(count() > 0 && !st.paused && location.hash !== '#staff');
   $('#cb span').textContent = `${count()} items · ${rs(total())}`;
 }
 $('#list').onclick = e => {
@@ -80,14 +80,17 @@ $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(UPI);
 
 /* ---------- staff ---------- */
 const oc = o => {
-  const it = JSON.parse(o.items), t = new Date(o.created.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const pay = o.pay_status === 'unpaid'
+  const it = JSON.parse(o.items), cx = o.status === 'cancelled', t = new Date(o.created.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const pay = cx ? '' : o.pay_status === 'unpaid'
     ? `<button data-o="${o.id}" data-ps="Cash received">Cash received</button><button data-o="${o.id}" data-ps="UPI verified">UPI verified</button>`
     : `<button data-o="${o.id}" data-ps="unpaid">Undo payment</button>`;
-  return `<div class="card o${o.status === 'done' ? ' dn' : ''}"><b>${o.id}</b> · ${esc(o.name)} · <a href="tel:${o.phone}">${o.phone}</a>
+  const act = cx
+    ? `<button data-o="${o.id}" data-st="new">Restore order</button>`
+    : `<button data-o="${o.id}" data-st="${o.status === 'done' ? 'new' : 'done'}">${o.status === 'done' ? 'Reopen' : 'Mark done'}</button><button class="cx" data-o="${o.id}" data-st="cancelled">Cancel order</button>`;
+  return `<div class="card o${cx ? ' cn' : o.status === 'done' ? ' dn' : ''}"><b>${o.id}</b>${cx ? '<span class="tag">CANCELLED</span>' : ''} · ${esc(o.name)} · <a href="tel:${o.phone}">${o.phone}</a>
   <div class="mu">${t} · ${o.mode} · chose ${o.pay_method}</div>${it.map(l => `<div>${l.q} × ${esc(l.n)}</div>`).join('')}
-  ${o.note ? `<div class="mu">Note: ${esc(o.note)}</div>` : ''}<div class="tot">${rs(o.total)} · ${o.pay_status}</div>
-  <div class="btns">${pay}<button data-o="${o.id}" data-st="${o.status === 'done' ? 'new' : 'done'}">${o.status === 'done' ? 'Reopen' : 'Mark done'}</button></div></div>`;
+  ${o.note ? `<div class="mu">Note: ${esc(o.note)}</div>` : ''}<div class="tot">${rs(o.total)} · ${cx ? 'cancelled' : o.pay_status}</div>
+  <div class="btns">${pay}${act}</div></div>`;
 };
 const mr = m => `<div class="mr" data-id="${m.id}"><i class="dot ${m.type}"></i><input class="mn" value="${esc(m.name)}"><input class="mp" type="number" value="${m.price}"><label><input type="checkbox" class="ma" ${m.active ? 'checked' : ''}> Show</label><button class="sv">Save</button></div>`;
 async function staff(first) {
@@ -98,15 +101,39 @@ async function staff(first) {
     $('#pz').dataset.p = o.paused; if (first) $('#pm').value = o.msg;
     $('#ord').innerHTML = o.orders.map(oc).join('') || '<p class="mu">No orders yet.</p>';
     if (first) menuEd();
+    if (curTab === 'sales') sales();
   } catch (x) { sessionStorage.removeItem('pin'); $('#sl').hidden = false; $('#sd').hidden = true; if (first) $('#lerr').textContent = x.message; }
+}
+async function sales() {
+  const d = $('#sday').value, r = await api('staff/sales' + (d ? '?date=' + d : ''));
+  if (!d) { $('#sday').value = r.date; $('#sday').max = r.date; }
+  const live = r.orders.filter(o => o.status !== 'cancelled'), nc = r.orders.length - live.length;
+  const paid = live.filter(o => o.pay_status !== 'unpaid'), pend = live.filter(o => o.pay_status === 'unpaid');
+  const sum = a => a.reduce((s, o) => s + o.total, 0);
+  const cash = sum(paid.filter(o => o.pay_status === 'Cash received')), upi = sum(paid.filter(o => o.pay_status === 'UPI verified'));
+  const sold = {};
+  live.forEach(o => JSON.parse(o.items).forEach(l => (sold[l.n] = (sold[l.n] || 0) + l.q)));
+  const list = Object.entries(sold).sort((a, b) => b[1] - a[1]);
+  $('#sales').innerHTML = `<div class="card earn"><div class="mu">Total earned (payment received)</div><div class="amt">${rs(sum(paid))}</div></div>
+  <div class="sg">
+    <div class="card"><span class="mu">Cash</span><b>${rs(cash)}</b></div>
+    <div class="card"><span class="mu">UPI</span><b>${rs(upi)}</b></div>
+    <div class="card"><span class="mu">Payment pending</span><b>${rs(sum(pend))}</b></div>
+    <div class="card"><span class="mu">Orders</span><b>${live.length}</b></div>
+    <div class="card"><span class="mu">Cancelled</span><b>${nc}</b></div>
+    <div class="card"><span class="mu">Order value</span><b>${rs(sum(live))}</b></div>
+  </div>
+  <h3>Items sold</h3>${list.map(([n, q]) => `<div class="sr"><span>${esc(n)}</span><b>${q}</b></div>`).join('') || '<p class="mu">No orders on this day.</p>'}`;
 }
 async function menuEd() {
   const d = await api('staff/menu');
   $('#mn').innerHTML = d.menu.map(mr).join('');
   $('#cats').innerHTML = [...new Set(d.menu.map(m => m.category))].map(c => `<option value="${esc(c)}">`).join('');
 }
+let curTab = 'orders';
 function stab(t) {
-  ['orders', 'menu', 'add'].forEach(k => ($('#t-' + k).hidden = k !== t));
+  curTab = t; if (t === 'sales') sales().catch(x => alert(x.message));
+  ['orders', 'sales', 'menu', 'add'].forEach(k => ($('#t-' + k).hidden = k !== t));
   document.querySelectorAll('.stab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
 }
 function logout() {
@@ -115,12 +142,14 @@ function logout() {
   $('#sd').hidden = true; $('#sl').hidden = false;
   stab('orders');
 }
+$('#sday').onchange = () => sales().catch(x => alert(x.message));
 $('#login').onclick = () => { sessionStorage.pin = $('#pin').value; staff(true); };
 $('#sd').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   try {
     if (b.dataset.t) { stab(b.dataset.t); return; }
     if (b.id === 'lo') { logout(); return; }
+    if (b.dataset.st === 'cancelled' && !confirm('Cancel order ' + b.dataset.o + '? It will not count in sales.')) return;
     if (b.dataset.o) { await api('staff/order', { id: b.dataset.o, pay_status: b.dataset.ps, status: b.dataset.st }); staff(); }
     else if (b.id === 'pz') { await api('staff/pause', { paused: +b.dataset.p ? 0 : 1, msg: $('#pm').value }); staff(); load(); }
     else if (b.classList.contains('sv')) {
