@@ -105,10 +105,22 @@ async function menuEd() {
   $('#mn').innerHTML = d.menu.map(mr).join('');
   $('#cats').innerHTML = [...new Set(d.menu.map(m => m.category))].map(c => `<option value="${esc(c)}">`).join('');
 }
+function stab(t) {
+  ['orders', 'menu', 'add'].forEach(k => ($('#t-' + k).hidden = k !== t));
+  document.querySelectorAll('.stab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+}
+function logout() {
+  sessionStorage.removeItem('pin');
+  $('#pin').value = ''; $('#lerr').textContent = '';
+  $('#sd').hidden = true; $('#sl').hidden = false;
+  stab('orders');
+}
 $('#login').onclick = () => { sessionStorage.pin = $('#pin').value; staff(true); };
 $('#sd').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   try {
+    if (b.dataset.t) { stab(b.dataset.t); return; }
+    if (b.id === 'lo') { logout(); return; }
     if (b.dataset.o) { await api('staff/order', { id: b.dataset.o, pay_status: b.dataset.ps, status: b.dataset.st }); staff(); }
     else if (b.id === 'pz') { await api('staff/pause', { paused: +b.dataset.p ? 0 : 1, msg: $('#pm').value }); staff(); load(); }
     else if (b.classList.contains('sv')) {
@@ -125,7 +137,7 @@ $('#sd').onclick = async e => {
 
 /* ---------- tabs ---------- */
 function route() {
-  const h = location.hash.slice(1), id = ['home', 'menu', 'upi', 'contact', 'staff'].includes(h) ? h : 'home';
+  const h = location.hash.slice(1), id = ['home', 'menu', 'upi', 'staff'].includes(h) ? h : 'home';
   document.querySelectorAll('main>section').forEach(s => (s.hidden = s.id !== id));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
   if (id === 'upi' && !$('#sq').children.length && window.QRCode) new QRCode($('#sq'), { text: UL, width: 200, height: 200 });
